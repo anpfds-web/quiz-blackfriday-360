@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quizz • BLACK FRIDAY 360°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --brand:#03932f; --ink:#0b1020; --muted:#667085; --bg:#f7f9fb; --card:#ffffff; --radius:18px;
+      --shadow:0 8px 30px rgba(3,147,47,.08),0 1px 0 rgba(0,0,0,.05);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink);
+      background:linear-gradient(180deg,#f9fefb,#f3f7f5 30%,#eef5f0);
+      font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .container{max-width:980px;margin:0 auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 16px;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;gap:12px;align-items:center;min-width:0}
+    .logo-nuvem{width:48px;height:48px;border-radius:12px;background:var(--brand);display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+    .logo-nuvem img{width:80%;height:auto}
+    h1{font-size:clamp(16px,2.5vw,20px);margin:0;font-weight:800;line-height:1.2;white-space:nowrap}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;position:relative}
+    .card-body{padding:clamp(18px,3.5vw,28px);position:relative;z-index:1}
+    .page{display:none;opacity:0;transform:translateY(8px);transition:opacity .25s ease, transform .25s ease;position:relative}
+    .page.active{display:block;opacity:1;transform:none}
+    .hero{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;text-align:center}
+    .hero img{max-width:min(420px,90%);width:100%;height:auto;margin-inline:auto;display:block}
+    .intro-text{font-size:clamp(15px,2.7vw,17px);color:var(--muted);line-height:1.5;margin:0 auto;max-width:600px}
+    .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+    button,.btn{appearance:none;border:none;background:var(--brand);color:#fff;border-radius:12px;
+      padding:14px 18px;font-weight:800;cursor:pointer;box-shadow:0 10px 18px rgba(3,147,47,.25);
+      transition:transform .06s ease, box-shadow .2s ease;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 12px 22px rgba(3,147,47,.3)}
+    .btn.secondary{background:#eef3ef;color:var(--ink)}
+    ol.quiz{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+    .q{border:1px solid #e6eee8;border-radius:16px;padding:14px;background:#fff}
+    .q h3{margin:0 0 10px;font-size:clamp(16px,2.7vw,18px);line-height:1.35}
+    .options{display:grid;gap:8px}
+    .opt{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;border:1px solid #e5e8ec;background:#fff;cursor:pointer}
+    .opt input{margin-top:3px;flex:0 0 auto}
+    .opt:hover{border-color:var(--brand);box-shadow:0 0 0 4px rgba(3,147,47,.08)}
+    .nav-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+    .nav-actions .btn{min-width:150px}
+    .progress{height:10px;border-radius:999px;background:#ebf3ee;overflow:hidden}
+    .progress > span{display:block;height:100%;width:0;background:var(--brand);transition:width .35s ease}
+    footer{margin:18px 0 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    footer a{color:var(--brand);font-weight:800;text-decoration:none}
+    #page-quiz::before{content:"";position:absolute;inset:0;pointer-events:none;
+      background-image:url('https://plugg.to/wp-content/uploads/2025/10/bg-quiz.jpg');
+      background-size:contain;background-repeat:no-repeat;background-position:center;opacity:.10;z-index:0;}
+    .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(9,14,12,.45);
+      backdrop-filter:saturate(140%) blur(4px);padding:16px;z-index:50}
+    .modal.open{display:grid}
+    .modal .dialog{background:#fff;border-radius:20px;width:min(920px,96vw);
+      box-shadow:0 24px 60px rgba(3,147,47,.25);overflow:hidden}
+    .dialog header{padding:14px 16px;border-bottom:1px solid #eef2f0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .dialog .content{padding:16px;text-align:center}
+    .bonus-img{max-width:min(560px,95%);width:100%;height:auto;margin:0 auto;display:block;border-radius:12px}
+    .bonus-text{font-size:15px;color:var(--muted);margin-top:8px}
+    @media (max-width: 640px){
+      .container{padding:12px}
+      .logo-nuvem{width:42px;height:42px;border-radius:10px}
+      .nav-actions .btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-nuvem">
+          <img src="https://plugg.to/wp-content/uploads/2025/10/logo-nuvem-1536x1118.png" alt="logo" loading="lazy" />
+        </div>
+        <h1>Quizz • BLACK FRIDAY 360°</h1>
+      </div>
+    </header>
+
+    <!-- Página 1 -->
+    <main class="card">
+      <section id="page-intro" class="page active">
+        <div class="card-body hero">
+          <img src="https://plugg.to/wp-content/uploads/2025/10/logo-bf-2.jpg" alt="BLACK FRIDAY 360° logo" />
+          <p class="intro-text">
+            Olá! Seja muito bem-vindo(a) ao quizz especial de Black Friday da Plugg.To, o hub pioneiro em integração com marketplaces.<br><br>
+            Responda tudo até o final dele para receber cupons de comissão exclusiva nos maiores canais de venda do Brasil!
+          </p>
+          <div class="cta">
+            <button id="startBtn">Começar o Quiz</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Página 2 -->
+      <section id="page-quiz" class="page">
+        <div class="card-body">
+          <h2 style="margin:0;text-align:center">🧩 Quiz</h2>
+          <div class="progress" style="margin:12px 0 18px"><span id="progressBar"></span></div>
+          <ol class="quiz" id="quizList"></ol>
+          <div class="nav-actions">
+            <button id="prev" class="btn secondary">← Voltar</button>
+            <button id="next" style="margin:auto">Continuar →</button>
+            <button id="submit" style="display:none">Ver resultado 🎯</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Página 4: Resultado Final -->
+      <section id="page-result" class="page">
+        <div class="card-body" style="text-align:center">
+          <h2>🏁 Resultados</h2>
+          <div id="finalResult"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>Black Friday 360°</div>
+      <div><a href="https://plugg.to" target="_blank" rel="noopener">plugg.to</a></div>
+    </footer>
+  </div>
+
+  <!-- Página 3: Modal Bônus -->
+  <div class="modal" id="bonusModal" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <header>
+        <strong>🎁 BÔNUS — Benefícios dos marketplaces parceiros</strong>
+        <button id="closeBonus" class="btn secondary">Fechar</button>
+      </header>
+      <div class="content">
+        <a id="bonusLink" href="#" target="_blank" rel="noopener">
+          <img src="https://plugg.to/wp-content/uploads/2025/10/bonus-amazon-1536x738.png" alt="Parceiro" class="bonus-img" id="bonusImg" />
+        </a>
+        <p id="bonusText" class="bonus-text">clique na imagem para saber mais</p>
+        <div class="cta" style="justify-content:center;margin-top:16px">
+          <button id="prevBonus" class="btn secondary">←</button>
+          <button id="nextBonus" class="btn secondary">→</button>
+        </div>
+        <div style="margin-top:16px">
+          <button id="viewResult" class="btn">Ver resultado final</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pages = {
+      intro: document.getElementById('page-intro'),
+      quiz: document.getElementById('page-quiz'),
+      result: document.getElementById('page-result')
+    };
+
+    const startBtn = document.getElementById('startBtn'),
+          nextBtn = document.getElementById('next'),
+          prevBtn = document.getElementById('prev'),
+          submitBtn = document.getElementById('submit'),
+          quizList = document.getElementById('quizList'),
+          progressBar = document.getElementById('progressBar'),
+          bonusModal = document.getElementById('bonusModal'),
+          closeBonus = document.getElementById('closeBonus'),
+          bonusImg = document.getElementById('bonusImg'),
+          bonusLink = document.getElementById('bonusLink'),
+          prevBonus = document.getElementById('prevBonus'),
+          nextBonus = document.getElementById('nextBonus'),
+          bonusText = document.getElementById('bonusText'),
+          viewResult = document.getElementById('viewResult'),
+          finalResult = document.getElementById('finalResult');
+
+    const partners = [
+      {
+        img: 'https://plugg.to/wp-content/uploads/2025/10/bonus-amazon-1536x738.png',
+        url: 'https://sellercentral.amazon.com.br/ap/signin?clientContext=130-1589118-6774127&openid.pape.max_auth_age=0&openid.return_to=https%3A%2F%2Fsellercentral.amazon.com.br%2Frewards%2Foffer%3Fid%3D1cf4cfd1-6239-4cca-b106-d8e050985b0b%26ref%3Dplugg_int_BF1&openid.identity=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&openid.assoc_handle=sc_br_amazon_v2&openid.mode=checkid_setup&language=pt_BR&openid.claimed_id=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0%2Fidentifier_select&pageId=sc_amazon_v3_unified&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0&ssoResponse=eyJ6aXAiOiJERUYiLCJlbmMiOiJBMjU2R0NNIiwiYWxnIjoiQTI1NktXIn0.dulzsTcPwz5AhW07NrhP4vclIxQ6g3jLJmUhNBW2H0y6uOOKHdLMBQ.L2QSE39wMgDa4e31.AF2iGI-YiBzFDpKLk3saNkWAPc3M1z2QOPJm0FnlJImlWxSlwDVe6eEqydDe73Snw7A_QcepMXSyygid1VJP13WZ-l9mcf-Qb0G8Evu2i6PYNx7AgzY18S6e6AzWbn3lugOV4LG6cnp4GjWxK8DvasrJCAyDCLje7JFq2sFu96dMdXruA7b6hU-bhkZvsjF6AUSDAImf.bDv-Hh5PI5UOoQ0R_huM6Q',
+        text: 'clique na imagem para saber mais'
+      },
+      {
+        img: 'https://plugg.to/wp-content/uploads/2025/10/bonus-brinquedolivre-1536x738.png',
+        url: 'https://www.brinquedolivre.com.br/blackfriday-pluggto',
+        text: 'clique na imagem para se cadastrar'
+      },
+      {
+        img: 'https://plugg.to/wp-content/uploads/2025/10/bonus-casasbahia-1536x738.png',
+        url: 'https://suportemarketplace.viavarejo.com.br/pt-BR/lojista/artigo/?kbid=KA-02222&title=Comiss%C3%A3o%20reduzida%20Plugg.To&cat=Integra%C3%A7%C3%A3o',
+        text: 'clique na imagem para aproveitar'
+      },
+      {
+        img: 'https://plugg.to/wp-content/uploads/2025/10/bonus-kabum-1536x738.png',
+        url: 'https://portalseller.kabum.com.br/pre-cadastro-marketplace',
+        text: 'clique para se cadastrar'
+      },
+      {
+        img: 'https://plugg.to/wp-content/uploads/2025/10/bonus-magalu-1536x738.png',
+        url: 'https://docs.google.com/forms/d/e/1FAIpQLSde54_mYvSQz68BHZMozzTLdngVG-k13hDEJLpFpgcGocwchQ/viewform',
+        text: 'clique para se inscrever'
+      }
+    ];
+
+    let pIndex = 0;
+    function renderPartner() {
+      const p = partners[pIndex];
+      bonusImg.src = p.img;
+      bonusLink.href = p.url;
+      bonusText.textContent = p.text;
+    }
+
+    function setModal(open) {
+      bonusModal.classList.toggle('open', !!open);
+    }
+
+    const qsHTML = [
+      { q: "1) Você já revisou seu estoque e cadastrou produtos estratégicos para a Black Friday?",
+        opts: ["Sim, está tudo atualizado", "Em andamento", "Ainda não comecei"] },
+      { q: "2) Sobre precificação, sua estratégia é:",
+        opts: ["Automatizada, com monitoramento de concorrência", "Ajustes manuais periódicos", "Não tenho estratégia definida"] },
+      { q: "3) E quanto ao estoque, como você garante que não terá problemas?",
+        opts: ["Controle automatizado e alertas de baixo estoque", "Monitoro manualmente, mas consigo ter noção", "Só descubro quando acaba"] },
+      { q: "4) Atendimento ao cliente durante picos de venda:",
+        opts: ["Uso auto responder e SAC centralizado", "Tento responder rápido, mas nem sempre consigo", "Respondo na medida do possível, sem muita estrutura"] },
+      { q: "5) Na logística, você já definiu sua estratégia?",
+        opts: ["Sim, com transportadoras e prazos alinhados", "Tenho algumas opções, mas nada muito fechado", "Não pensei nisso ainda"] },
+      { q: "6) Sobre analytics e acompanhamento de desempenho:",
+        opts: ["Tenho relatórios em tempo real", "Pego alguns dados quando sobra tempo", "Não acompanho muito"] },
+      { q: "7) Qual é o segmento principal dos seus produtos?",
+        opts: ["Moda, Beleza, Saúde e Estilo de Vida", "Casa, Construção, Eletro e Decoração", "Tecnologia, Games e Periféricos / Geral"] }
+    ];
+
+    quizList.innerHTML = qsHTML.map((q,i)=>`
+      <li class="q"><h3>${q.q}</h3>
+        <div class="options">
+          ${q.opts.map((o,j)=>`<label class='opt'><input type='radio' name='q${i+1}' value='${String.fromCharCode(65+j)}'>${o}</label>`).join('')}
+        </div>
+      </li>`).join('');
+
+    let currentIndex = 0;
+    function getQuestions(){return [...quizList.querySelectorAll('.q')];}
+    function answeredCount(){return getQuestions().filter(q=>q.querySelector('input:checked')).length;}
+    function updateUI(){
+      const qs=getQuestions();
+      qs.forEach((q,i)=>q.style.display=(i===currentIndex)?'block':'none');
+      progressBar.style.width=((answeredCount()/qs.length)*100)+'%';
+      prevBtn.style.visibility=currentIndex>0?'visible':'hidden';
+      nextBtn.style.display=currentIndex<qs.length-1?'inline-flex':'none';
+      submitBtn.style.display=currentIndex===qs.length-1?'inline-flex':'none';
+    }
+
+    startBtn.addEventListener('click',()=>{
+      pages.intro.classList.remove('active');
+      pages.quiz.classList.add('active');
+      updateUI();
+    });
+
+    prevBtn.addEventListener('click',()=>{currentIndex=Math.max(0,currentIndex-1);updateUI();});
+    nextBtn.addEventListener('click',()=>{
+      const qs=getQuestions();
+      const cur=qs[currentIndex];
+      if(!cur.querySelector('input:checked')){
+        cur.scrollIntoView({behavior:'smooth',block:'center'});
+        cur.style.boxShadow='0 0 0 4px rgba(239,68,68,.18)';
+        setTimeout(()=>cur.style.boxShadow='none',1000);
+        return;
+      }
+      currentIndex=Math.min(qs.length-1,currentIndex+1);
+      updateUI();
+    });
+    quizList.addEventListener('change',updateUI);
+
+    submitBtn.addEventListener('click',()=>{
+      if(answeredCount()<getQuestions().length)return;
+      renderPartner();
+      setModal(true);
+    });
+
+    nextBonus.addEventListener('click',()=>{pIndex=(pIndex+1)%partners.length;renderPartner();});
+    prevBonus.addEventListener('click',()=>{pIndex=(pIndex-1+partners.length)%partners.length;renderPartner();});
+    closeBonus.addEventListener('click',()=>setModal(false));
+
+    viewResult.addEventListener('click',()=>{
+      setModal(false);
+      pages.quiz.classList.remove('active');
+      pages.result.classList.add('active');
+      showFinalResult();
+    });
+
+    function showFinalResult(){
+      const counts={A:0,B:0,C:0};
+      getQuestions().forEach(q=>{
+        const sel=q.querySelector('input:checked');
+        if(sel)counts[sel.value]++;
+      });
+
+      let maj='A',max=-1;
+      Object.entries(counts).forEach(([k,v])=>{
+        if(v>max){maj=k;max=v;}
+      });
+
+      const wlink="https://api.whatsapp.com/send/?phone=%2B5511961726678&text=Ol%C3%A1%2C+vim+atrav%C3%A9s+de+quiz+e+gostaria+de+saber+mais+sobre+a+Plugg.To&type=phone_number&app_absent=0";
+      const results={
+        A:`<h3>🚀 Você está pronto para a Black Friday!</h3>
+        <p>Sua operação já tem tecnologia, automação e planejamento suficientes para encarar o pico de vendas. <br>Mas ainda pode evoluir para o nível 360°.</p>
+        <a href="${wlink}" target="_blank" class="btn" style="margin-top:10px;">Clique aqui e saiba como</a>`,
+        B:`<h3>⚙️ Quase lá, falta pouco!</h3>
+        <p>Você tem uma boa base, mas com mais automação e planejamento pode atingir o 360°.</p>
+        <a href="${wlink}" target="_blank" class="btn" style="margin-top:10px;">Clique aqui e saiba como</a>`,
+        C:`<h3>🧩 Hora de se preparar!</h3>
+        <p>Sua operação ainda não está estruturada para o desafio da Black Friday, mas ainda dá tempo!</p>
+        <a href="${wlink}" target="_blank" class="btn" style="margin-top:10px;">Clique aqui e saiba como</a>`
+      };
+
+      finalResult.innerHTML = `<div style="max-width:640px;margin:0 auto;">${results[maj]}</div>`;
+    }
+  </script>
+</body>
+</html>
